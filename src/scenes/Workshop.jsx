@@ -218,11 +218,10 @@ function NavPoint({ point, onClick, isMoving }) {
 
 	return (
 		<group>
-			{/* Floor marker - pulsing disc */}
+			{/* Floor marker - semi-transparent hemisphere */}
 			<mesh
 				ref={meshRef}
 				position={[point.position[0], 0.05, point.position[2]]}
-				rotation={[-Math.PI / 2, 0, 0]}
 				onClick={(e) => {
 					e.stopPropagation();
 					if (!isMoving) onClick(point);
@@ -233,23 +232,23 @@ function NavPoint({ point, onClick, isMoving }) {
 				}}
 				onPointerOut={() => setHovered(false)}
 			>
-				<circleGeometry args={[0.4, 24]} />
+				<sphereGeometry args={[0.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
 				<meshStandardMaterial
 					color={hovered ? "#FFD700" : "#4488FF"}
 					emissive={hovered ? "#FFD700" : "#4488FF"}
-					emissiveIntensity={hovered ? 0.8 : 0.3}
+					emissiveIntensity={hovered ? 0.6 : 0.2}
 					transparent
-					opacity={0.6}
+					opacity={hovered ? 0.7 : 0.4}
 				/>
 			</mesh>
 
-			{/* Rotating ring */}
+			{/* Rotating ring at base */}
 			<mesh
 				ref={ringRef}
-				position={[point.position[0], 0.06, point.position[2]]}
+				position={[point.position[0], 0.05, point.position[2]]}
 				rotation={[-Math.PI / 2, 0, 0]}
 			>
-				<ringGeometry args={[0.35, 0.45, 24]} />
+				<ringGeometry args={[0.38, 0.44, 24]} />
 				<meshStandardMaterial
 					color="#88BBFF"
 					emissive="#88BBFF"
@@ -261,7 +260,7 @@ function NavPoint({ point, onClick, isMoving }) {
 
 			{/* Label */}
 			<Html
-				position={[point.position[0], 0.1, point.position[2] + 0.5]}
+				position={[point.position[0], 0.8, point.position[2] + 0.3]}
 				center
 			>
 				<div
@@ -573,6 +572,7 @@ function FireControlPanel({ position, rotation }) {
 						textAlign: "center",
 						textShadow: "0 0 2px black",
 						whiteSpace: "nowrap",
+						pointerEvents: "none",
 					}}
 				>
 					{!glassBroken
@@ -588,6 +588,7 @@ function FireControlPanel({ position, rotation }) {
 				<Html position={[0, -0.35, 0.1]} center>
 					<div
 						style={{
+							pointerEvents: "none",
 							background: "rgba(0,0,0,0.85)",
 							color: "white",
 							padding: "8px 12px",
@@ -739,31 +740,10 @@ function EmergencyStopButton({ position, rotation }) {
 function FireExtinguisher({ position, rotation }) {
 	const fireActive = useGameStore((s) => s.fireActive);
 	const fireExtinguished = useGameStore((s) => s.fireExtinguished);
-	const extinguishFire = useGameStore((s) => s.extinguishFire);
-	const setFireIntensity = useGameStore((s) => s.setFireIntensity);
-	const fireIntensity = useGameStore((s) => s.fireIntensity);
 	const takeExtinguisher = useGameStore((s) => s.takeExtinguisher);
 	const extinguisherTaken = useGameStore((s) => s.extinguisherTaken);
+	const openExtinguisherMinigame = useGameStore((s) => s.openExtinguisherMinigame);
 	const [hovered, setHovered] = useState(false);
-	const [isHolding, setIsHolding] = useState(false);
-	const [isSpraying, setIsSpraying] = useState(false);
-	const meshRef = useRef();
-	const sprayRef = useRef();
-
-	// Check if extinguisher is pointing at fire and extinguish
-	useFrame(() => {
-		if (isHolding && fireActive && !fireExtinguished) {
-			if (fireIntensity > 0) {
-				const newIntensity = fireIntensity - 0.004;
-				setFireIntensity(newIntensity);
-				if (newIntensity <= 0) {
-					extinguishFire();
-					setIsSpraying(false);
-					setIsHolding(false);
-				}
-			}
-		}
-	});
 
 	const handleClick = () => {
 		if (fireExtinguished) return;
@@ -773,115 +753,98 @@ function FireExtinguisher({ position, rotation }) {
 		}
 
 		if (fireActive && !fireExtinguished) {
-			setIsHolding(!isHolding);
-			setIsSpraying(!isSpraying);
+			openExtinguisherMinigame();
 		}
 	};
 
 	return (
-		<group position={position} rotation={rotation}>
-			{/* Fire extinguisher body */}
-			<mesh
-				ref={meshRef}
-				onClick={handleClick}
-				onPointerOver={() => setHovered(true)}
-				onPointerOut={() => setHovered(false)}
-				castShadow
-			>
-				<cylinderGeometry args={[0.06, 0.07, 0.4, 16]} />
-				<meshStandardMaterial
-					color={
-						isHolding
-							? "#ff4444"
-							: extinguisherTaken
+		<>
+			<group position={position} rotation={rotation}>
+				{/* Fire extinguisher body */}
+				<mesh
+					onClick={handleClick}
+					onPointerOver={() => setHovered(true)}
+					onPointerOut={() => setHovered(false)}
+					castShadow
+				>
+					<cylinderGeometry args={[0.06, 0.07, 0.4, 16]} />
+					<meshStandardMaterial
+						color={
+							extinguisherTaken
 								? "#dd0000"
 								: hovered
 									? "#ff6666"
 									: "#CC0000"
-					}
-					roughness={0.6}
-					metalness={0.3}
-				/>
-			</mesh>
+						}
+						roughness={0.6}
+						metalness={0.3}
+					/>
+				</mesh>
 
-			{/* Top cap */}
-			<mesh position={[0, 0.22, 0]} castShadow>
-				<cylinderGeometry args={[0.05, 0.06, 0.06, 16]} />
-				<meshStandardMaterial color="#333" metalness={0.9} roughness={0.1} />
-			</mesh>
+				{/* Top cap */}
+				<mesh position={[0, 0.22, 0]} castShadow>
+					<cylinderGeometry args={[0.05, 0.06, 0.06, 16]} />
+					<meshStandardMaterial color="#333" metalness={0.9} roughness={0.1} />
+				</mesh>
 
-			{/* Handle */}
-			<mesh position={[0.05, 0.2, 0]} rotation={[0, 0, Math.PI / 4]} castShadow>
-				<boxGeometry args={[0.08, 0.02, 0.03]} />
-				<meshStandardMaterial color="#888" metalness={0.8} roughness={0.2} />
-			</mesh>
+				{/* Handle */}
+				<mesh position={[0.05, 0.2, 0]} rotation={[0, 0, Math.PI / 4]} castShadow>
+					<boxGeometry args={[0.08, 0.02, 0.03]} />
+					<meshStandardMaterial color="#888" metalness={0.8} roughness={0.2} />
+				</mesh>
 
-			{/* Hose */}
-			<mesh position={[0, 0.1, 0.08]} rotation={[Math.PI / 6, 0, 0]} castShadow>
-				<cylinderGeometry args={[0.015, 0.015, 0.2, 8]} />
-				<meshStandardMaterial color="#333" roughness={0.8} />
-			</mesh>
+				{/* Hose */}
+				<mesh position={[0, 0.1, 0.08]} rotation={[Math.PI / 6, 0, 0]} castShadow>
+					<cylinderGeometry args={[0.015, 0.015, 0.2, 8]} />
+					<meshStandardMaterial color="#333" roughness={0.8} />
+				</mesh>
 
-			{/* Nozzle */}
-			<mesh position={[0, 0.2, 0.15]} rotation={[Math.PI / 6, 0, 0]} castShadow>
-				<cylinderGeometry args={[0.02, 0.015, 0.08, 8]} />
-				<meshStandardMaterial color="#888" metalness={0.9} roughness={0.1} />
-			</mesh>
+				{/* Nozzle */}
+				<mesh position={[0, 0.2, 0.15]} rotation={[Math.PI / 6, 0, 0]} castShadow>
+					<cylinderGeometry args={[0.02, 0.015, 0.08, 8]} />
+					<meshStandardMaterial color="#888" metalness={0.9} roughness={0.1} />
+				</mesh>
 
-			{/* Label */}
-			<Html position={[0, 0, 0.08]} center>
-				<div
-					style={{
-						color: "#FFD700",
-						fontSize: "6px",
-						fontWeight: "bold",
-						textAlign: "center",
-						whiteSpace: "nowrap",
-					}}
-				>
-					ОП-5
-				</div>
-			</Html>
-
-			{/* Spray effect */}
-			{isSpraying && fireActive && !fireExtinguished && (
-				<group position={[0, 0.22, 0.2]}>
-					<mesh ref={sprayRef}>
-						<coneGeometry args={[0.15, 0.5, 8]} />
-						<meshStandardMaterial color="#ffffff" transparent opacity={0.6} />
-					</mesh>
-					<mesh position={[0, -0.1, 0.15]} rotation={[Math.PI / 2, 0, 0]}>
-						<circleGeometry args={[0.3, 16]} />
-						<meshStandardMaterial color="#aaddff" transparent opacity={0.4} />
-					</mesh>
-				</group>
-			)}
-
-			{/* Hover hint */}
-			{hovered && (
-				<Html position={[0, 0.5, 0]} center>
+				{/* Label */}
+				<Html position={[0, 0, 0.08]} center>
 					<div
 						style={{
-							background: "rgba(0,0,0,0.85)",
-							color: "white",
-							padding: "8px 12px",
-							borderRadius: "8px",
-							fontSize: "11px",
-							whiteSpace: "nowrap",
+							color: "#FFD700",
+							fontSize: "6px",
+							fontWeight: "bold",
 							textAlign: "center",
+							whiteSpace: "nowrap",
 						}}
 					>
-						{fireExtinguished
-							? "Пожар потушен"
-							: !extinguisherTaken
-								? "Взять огнетушитель"
-								: isHolding
-									? "4. Направьте на огонь"
-									: "Нажать для тушения"}
+						ОП-5
 					</div>
 				</Html>
-			)}
-		</group>
+
+				{/* Hover hint */}
+				{hovered && (
+					<Html position={[0, 0.5, 0]} center>
+						<div
+							style={{
+								background: "rgba(0,0,0,0.85)",
+								color: "white",
+								padding: "8px 12px",
+								borderRadius: "8px",
+								fontSize: "11px",
+								whiteSpace: "nowrap",
+								textAlign: "center",
+							}}
+						>
+							{fireExtinguished
+								? "Пожар потушен"
+								: !extinguisherTaken
+									? "Взять огнетушитель"
+									: "Нажмите для тушения"}
+						</div>
+					</Html>
+				)}
+			</group>
+
+		</>
 	);
 }
 

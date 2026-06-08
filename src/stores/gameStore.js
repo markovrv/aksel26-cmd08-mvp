@@ -57,7 +57,21 @@ export const useGameStore = create((set, get) => ({
 	fireExtinguished: false,
 	extinguisherTaken: false,
 
-	startFire: () => set({ fireActive: true, fireIntensity: 1 }),
+	// Smoke/death timer (60 seconds from fire start)
+	smokeDeath: false,
+	smokeTimeLeft: 60,
+
+	startFire: () => set({ fireActive: true, fireIntensity: 1, smokeTimeLeft: 60, smokeDeath: false }),
+	tickSmokeTimer: (delta) => {
+		const s = get();
+		if (!s.fireActive || s.fireExtinguished || s.smokeDeath) return;
+		const newTime = Math.max(0, s.smokeTimeLeft - delta);
+		set({ smokeTimeLeft: newTime });
+		if (newTime <= 0) {
+			set({ smokeDeath: true });
+			s.addError("ERROR_SMOKE_DEATH", "Погиб от угарного газа — не успел потушить пожар");
+		}
+	},
 	setFireIntensity: (intensity) =>
 		set({ fireIntensity: Math.max(0, Math.min(1, intensity)) }),
 
@@ -139,6 +153,11 @@ export const useGameStore = create((set, get) => ({
 	lastActionTime: Date.now(),
 	updateActionTime: () => set({ lastActionTime: Date.now() }),
 
+	// Extinguisher minigame flag
+	extinguisherMinigameActive: false,
+	openExtinguisherMinigame: () => set({ extinguisherMinigameActive: true }),
+	closeExtinguisherMinigame: () => set({ extinguisherMinigameActive: false }),
+
 	// Check evacuation validity and add errors for missed actions
 	checkEvacuationValidity: () => {
 		const state = get();
@@ -170,7 +189,10 @@ export const useGameStore = create((set, get) => ({
 			alarmTriggered: false,
 			evacuationStarted: false,
 			fireExtinguished: false,
+			extinguisherMinigameActive: false,
 			extinguisherTaken: false,
+			smokeDeath: false,
+			smokeTimeLeft: 60,
 			waypointsPassed: { A: false, B: false, Exit: false },
 			errors: [],
 			score: 100,
@@ -188,7 +210,10 @@ export const useGameStore = create((set, get) => ({
 			alarmTriggered: false,
 			evacuationStarted: false,
 			fireExtinguished: false,
+			extinguisherMinigameActive: false,
 			extinguisherTaken: false,
+			smokeDeath: false,
+			smokeTimeLeft: 60,
 			waypointsPassed: { A: false, B: false, Exit: false },
 			errors: [],
 			score: 100,

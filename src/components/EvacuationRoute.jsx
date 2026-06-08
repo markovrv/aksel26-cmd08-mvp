@@ -138,12 +138,12 @@ function WaypointMarker({ id, position, isPassed, onPass }) {
 		<group position={position}>
 			<mesh
 				ref={meshRef}
+				position={[0, 0.05, 0]}
 				onClick={handleClick}
 				onPointerOver={() => setHovered(true)}
 				onPointerOut={() => setHovered(false)}
-				rotation={[-Math.PI / 2, 0, 0]}
 			>
-				<circleGeometry args={[0.5, 32]} />
+				<sphereGeometry args={[0.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
 				<meshStandardMaterial
 					color={isPassed ? "#00CC44" : hovered ? "#FFD700" : "#FF6600"}
 					emissive={isPassed ? "#00CC44" : "#FF6600"}
@@ -153,9 +153,9 @@ function WaypointMarker({ id, position, isPassed, onPass }) {
 				/>
 			</mesh>
 
-			{/* Inner ring */}
-			<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-				<ringGeometry args={[0.3, 0.4, 32]} />
+			{/* Inner ring at base */}
+			<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+				<ringGeometry args={[0.4, 0.48, 32]} />
 				<meshStandardMaterial
 					color={isPassed ? "#00FF00" : "#FFFFFF"}
 					emissive={isPassed ? "#00FF00" : "#FFFFFF"}
@@ -164,7 +164,7 @@ function WaypointMarker({ id, position, isPassed, onPass }) {
 			</mesh>
 
 			{/* Waypoint label */}
-			<Html position={[0, 0.5, 0]} center>
+			<Html position={[0, 1.2, 0]} center>
 				<div
 					style={{
 						background: isPassed
@@ -187,9 +187,10 @@ function WaypointMarker({ id, position, isPassed, onPass }) {
 			</Html>
 
 			{hovered && !isPassed && (
-				<Html position={[0, 1, 0]} center>
+				<Html position={[0, 1.5, 0]} center>
 					<div
 						style={{
+							pointerEvents: "none",
 							background: "rgba(0, 0, 0, 0.85)",
 							color: "white",
 							padding: "10px 15px",

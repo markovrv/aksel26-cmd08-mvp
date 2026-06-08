@@ -804,6 +804,415 @@ body,
 	font-weight: 700;
 }
 
+/* Extinguish Minigame - simplified 2D scene */
+.minigame-scene {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100vw;
+	height: 100vh;
+	background: #1a1a2e;
+	z-index: 9999;
+	pointer-events: all;
+	overflow: hidden;
+	cursor: crosshair;
+}
+
+/* Workshop background */
+.minigame-workshop {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.mg-wall-back {
+	position: absolute;
+	top: 0;
+	left: 15%;
+	width: 70%;
+	height: 55%;
+	background: linear-gradient(180deg, #b0a89e 0%, #9e958b 100%);
+	border-bottom: 4px solid #666;
+}
+
+.mg-wall-left {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 15%;
+	height: 55%;
+	background: #8B8682;
+	border-right: 2px solid #666;
+}
+
+.mg-floor {
+	position: absolute;
+	top: 55%;
+	left: 0;
+	width: 100%;
+	height: 45%;
+	background: linear-gradient(180deg, #4a4a4a 0%, #3a3a3a 100%);
+}
+
+/* Lathe machine */
+.mg-lathe {
+	position: absolute;
+	top: 35%;
+	left: 30%;
+	width: 45%;
+	height: 40%;
+}
+
+.mg-lathe-body {
+	position: absolute;
+	bottom: 10%;
+	left: 20%;
+	width: 55%;
+	height: 65%;
+	background: linear-gradient(180deg, #6a7b5a 0%, #4a5a3a 100%);
+	border-radius: 8px 8px 0 0;
+	border: 2px solid #3a4a2a;
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.mg-lathe-bed {
+	position: absolute;
+	bottom: 0;
+	left: 15%;
+	width: 65%;
+	height: 12%;
+	background: #333;
+	border-radius: 2px;
+}
+
+.fire-sprite {
+	position: absolute;
+	z-index: 10;
+	pointer-events: none;
+	animation: fireWobble 0.2s infinite;
+}
+
+.fire-emoji {
+	font-size: 80px;
+	filter: drop-shadow(0 0 30px rgba(255, 100, 0, 0.9)) drop-shadow(0 0 60px rgba(255, 50, 0, 0.6));
+	display: block;
+}
+
+@keyframes fireWobble {
+	0%, 100% { transform: translate(0, 0) scale(1); }
+	25% { transform: translate(2px, -2px) scale(1.05); }
+	50% { transform: translate(-1px, 1px) scale(1.08); }
+	75% { transform: translate(-2px, -1px) scale(1.03); }
+}
+
+.mg-exit-sign {
+	position: absolute;
+	top: 20%;
+	left: 80%;
+	color: #00ff00;
+	font-size: 18px;
+	font-weight: bold;
+	text-shadow: 0 0 10px #00ff00;
+}
+
+/* Fire extinguisher */
+.mg-extinguisher {
+	position: absolute;
+	bottom: 15%;
+	left: 5%;
+	z-index: 20;
+}
+
+.mg-ext-body {
+	width: 30px;
+	height: 100px;
+	background: linear-gradient(180deg, #dd0000 0%, #aa0000 100%);
+	border-radius: 8px;
+	border: 2px solid #880000;
+	position: relative;
+}
+
+.mg-ext-nozzle {
+	position: absolute;
+	top: 10px;
+	left: 30px;
+	width: 8px;
+	height: 40px;
+	background: #333;
+	border-radius: 3px;
+	transform-origin: left center;
+}
+
+.mg-spray {
+	position: absolute;
+	top: 10px;
+	left: 30px;
+	width: 200px;
+	height: 12px;
+	background: linear-gradient(90deg, rgba(200, 220, 255, 0.9) 0%, rgba(200, 220, 255, 0.3) 100%);
+	border-radius: 6px;
+	transform-origin: left center;
+	opacity: 0.7;
+}
+
+/* Instructions */
+.mg-instructions {
+	position: absolute;
+	top: 20px;
+	left: 50%;
+	transform: translateX(-50%);
+	text-align: center;
+	z-index: 30;
+}
+
+.mg-instructions h2 {
+	font-size: 32px;
+	font-weight: 700;
+	color: #ff4444;
+	text-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+	margin-bottom: 8px;
+}
+
+.mg-instructions p {
+	font-size: 16px;
+	color: #ddd;
+	margin-bottom: 4px;
+}
+
+.mg-hint {
+	color: #ffaa00 !important;
+	font-size: 14px !important;
+}
+
+.mg-won {
+	font-size: 40px;
+	font-weight: 700;
+	color: #00ff44;
+	text-shadow: 0 0 30px rgba(0, 255, 68, 0.7);
+	animation: wonPulse 0.5s infinite;
+}
+
+@keyframes wonPulse {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.05); }
+}
+
+/* Progress bar */
+.mg-progress-bar {
+	position: absolute;
+	bottom: 30px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 360px;
+	height: 20px;
+	background: rgba(255, 255, 255, 0.15);
+	border-radius: 10px;
+	overflow: hidden;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	z-index: 30;
+}
+
+.mg-progress-fill {
+	height: 100%;
+	background: linear-gradient(90deg, #00cc44, #44ff88);
+	border-radius: 10px;
+	transition: width 0.05s linear;
+}
+
+.mg-progress-text {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	font-size: 12px;
+	font-weight: 700;
+	color: white;
+	text-shadow: 0 0 4px black;
+}
+
+.mg-cancel-btn {
+	position: absolute;
+	bottom: 25px;
+	right: 25px;
+	background: rgba(255, 255, 255, 0.1);
+	color: white;
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	padding: 10px 20px;
+	border-radius: 8px;
+	font-size: 14px;
+	cursor: pointer;
+	z-index: 30;
+	transition: background 0.2s;
+}
+
+.mg-cancel-btn:hover {
+	background: rgba(255, 0, 0, 0.3);
+}
+
+/* Smoke timer inside minigame */
+.mg-smoke-timer {
+	position: absolute;
+	top: 15px;
+	right: 20px;
+	background: rgba(30, 30, 30, 0.9);
+	padding: 8px 14px;
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border: 1px solid rgba(255, 100, 0, 0.4);
+	z-index: 40;
+	min-width: 140px;
+	pointer-events: none;
+}
+
+.mg-smoke-icon {
+	font-size: 18px;
+}
+
+.mg-smoke-text {
+	color: #ffaa00;
+	font-size: 18px;
+	font-weight: 700;
+	min-width: 32px;
+}
+
+.mg-smoke-bar {
+	flex: 1;
+	height: 6px;
+	background: rgba(255, 255, 255, 0.2);
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.mg-smoke-fill {
+	height: 100%;
+	background: linear-gradient(90deg, #ff4444 0%, #ffaa00 50%, #44ff44 100%);
+	border-radius: 3px;
+	transition: width 0.3s linear;
+}
+
+/* Canvas wrapper - takes full screen */
+.canvas-wrapper {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* Smoke timer */
+.smoke-timer {
+	position: absolute;
+	top: 20px;
+	right: 20px;
+	background: rgba(30, 30, 30, 0.9);
+	padding: 10px 16px;
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	border: 1px solid rgba(255, 100, 0, 0.4);
+	min-width: 160px;
+}
+
+.smoke-timer-icon {
+	font-size: 20px;
+}
+
+.smoke-timer-text {
+	color: #ffaa00;
+	font-size: 20px;
+	font-weight: 700;
+	min-width: 36px;
+}
+
+.smoke-timer-bar {
+	flex: 1;
+	height: 8px;
+	background: rgba(255, 255, 255, 0.2);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.smoke-timer-fill {
+	height: 100%;
+	background: linear-gradient(90deg, #ff4444 0%, #ffaa00 50%, #44ff44 100%);
+	border-radius: 4px;
+	transition: width 0.3s linear;
+}
+
+/* Death screen */
+.death-screen {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(180deg, #0a0000 0%, #1a0000 100%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 10000;
+}
+
+.death-panel {
+	text-align: center;
+	color: white;
+	padding: 40px;
+}
+
+.death-panel h1 {
+	font-size: 64px;
+	font-weight: 700;
+	color: #ff0000;
+	text-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+	margin-bottom: 20px;
+	animation: deathPulse 1s infinite;
+}
+
+.death-panel p {
+	font-size: 20px;
+	color: #ddd;
+	margin-bottom: 10px;
+}
+
+.death-timer-text {
+	color: #ff4444 !important;
+	font-size: 16px !important;
+}
+
+.death-btn {
+	margin-top: 30px;
+	padding: 16px 40px;
+	font-size: 18px;
+	font-weight: 700;
+	color: white;
+	background: #8b0000;
+	border: 2px solid #ff0000;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.death-btn:hover {
+	background: #ff0000;
+	box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+}
+
+@keyframes deathPulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.7; }
+}
+
+/* Hide 3D canvas and all overlays during minigame */
+.minigame-body .canvas-wrapper,
+.minigame-body .ui-overlay {
+	display: none !important;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
 	.start-panel {

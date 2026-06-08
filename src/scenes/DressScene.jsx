@@ -154,6 +154,13 @@ function SafetyGlasses({ position }) {
 	const equipItem = useGameStore((s) => s.equipItem);
 	const updateActionTime = useGameStore((s) => s.updateActionTime);
 	const [hovered, setHovered] = useState(false);
+	const groupRef = useRef();
+
+	useFrame((state) => {
+		if (groupRef.current && hovered && !inventory.glasses) {
+			groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 2) * 0.1;
+		}
+	});
 
 	const handleClick = () => {
 		if (!inventory.glasses) {
@@ -165,31 +172,42 @@ function SafetyGlasses({ position }) {
 	if (inventory.glasses) return null;
 
 	return (
-		<group position={position}>
-			<mesh
-				onClick={handleClick}
-				onPointerOver={() => setHovered(true)}
-				onPointerOut={() => setHovered(false)}
-				castShadow
-			>
-				<boxGeometry args={[0.12, 0.04, 0.05]} />
-				<meshStandardMaterial
-					color={hovered ? "#88CCFF" : "#4488CC"}
-					transparent
-					opacity={0.8}
-				/>
-			</mesh>
+		<group ref={groupRef} position={position}>
+			<group onClick={handleClick} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+				{/* Frame - front bar */}
+				<mesh position={[0, 0, 0]}>
+					<boxGeometry args={[0.16, 0.02, 0.02]} />
+					<meshStandardMaterial color="#222" metalness={0.5} roughness={0.3} />
+				</mesh>
+				{/* Left lens */}
+				<mesh position={[-0.04, 0, 0.01]}>
+					<cylinderGeometry args={[0.025, 0.025, 0.005, 16]} />
+					<meshStandardMaterial color={hovered ? "#88CCFF" : "#4488CC"} transparent opacity={0.7} />
+				</mesh>
+				{/* Right lens */}
+				<mesh position={[0.04, 0, 0.01]}>
+					<cylinderGeometry args={[0.025, 0.025, 0.005, 16]} />
+					<meshStandardMaterial color={hovered ? "#88CCFF" : "#4488CC"} transparent opacity={0.7} />
+				</mesh>
+				{/* Left arm */}
+				<mesh position={[-0.08, 0, -0.01]} rotation={[0, 0, Math.PI / 6]}>
+					<boxGeometry args={[0.06, 0.01, 0.01]} />
+					<meshStandardMaterial color="#222" metalness={0.5} roughness={0.3} />
+				</mesh>
+				{/* Right arm */}
+				<mesh position={[0.08, 0, -0.01]} rotation={[0, 0, -Math.PI / 6]}>
+					<boxGeometry args={[0.06, 0.01, 0.01]} />
+					<meshStandardMaterial color="#222" metalness={0.5} roughness={0.3} />
+				</mesh>
+				{/* Nose bridge */}
+				<mesh position={[0, -0.01, 0.01]}>
+					<boxGeometry args={[0.02, 0.015, 0.01]} />
+					<meshStandardMaterial color="#222" metalness={0.5} roughness={0.3} />
+				</mesh>
+			</group>
 			{hovered && (
-				<Html position={[0, 0.15, 0]} center>
-					<div
-						style={{
-							background: "rgba(0,0,0,0.8)",
-							color: "white",
-							padding: "8px 16px",
-							borderRadius: "8px",
-							fontSize: "14px",
-						}}
-					>
+				<Html position={[0, 0.18, 0]} center>
+					<div style={{ background: "rgba(0,0,0,0.8)", color: "white", padding: "8px 16px", borderRadius: "8px", fontSize: "14px", whiteSpace: "nowrap" }}>
 						Нажмите для очков
 					</div>
 				</Html>
@@ -203,6 +221,13 @@ function SafetyGloves({ position }) {
 	const equipItem = useGameStore((s) => s.equipItem);
 	const updateActionTime = useGameStore((s) => s.updateActionTime);
 	const [hovered, setHovered] = useState(false);
+	const groupRef = useRef();
+
+	useFrame((state) => {
+		if (groupRef.current && hovered && !inventory.gloves) {
+			groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 2) * 0.1;
+		}
+	});
 
 	const handleClick = () => {
 		if (!inventory.gloves) {
@@ -213,31 +238,59 @@ function SafetyGloves({ position }) {
 
 	if (inventory.gloves) return null;
 
+	const gloveColor = hovered ? "#FF8844" : "#CC6633";
+	const cuffColor = hovered ? "#FFAA66" : "#DD8844";
+
 	return (
-		<group position={position}>
-			<mesh
-				onClick={handleClick}
-				onPointerOver={() => setHovered(true)}
-				onPointerOut={() => setHovered(false)}
-				castShadow
-			>
-				<boxGeometry args={[0.1, 0.12, 0.04]} />
-				<meshStandardMaterial
-					color={hovered ? "#FF8844" : "#CC6633"}
-					roughness={0.8}
-				/>
-			</mesh>
+		<group ref={groupRef} position={position}>
+			<group onClick={handleClick} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+				{/* Left glove - palm */}
+				<mesh position={[-0.03, 0.02, 0]} castShadow>
+					<boxGeometry args={[0.04, 0.08, 0.03]} />
+					<meshStandardMaterial color={gloveColor} roughness={0.7} />
+				</mesh>
+				{/* Left glove - thumb */}
+				<mesh position={[-0.05, 0.06, 0]} rotation={[0, 0, Math.PI / 4]}>
+					<cylinderGeometry args={[0.008, 0.008, 0.04, 8]} />
+					<meshStandardMaterial color={gloveColor} roughness={0.7} />
+				</mesh>
+				{/* Left glove - fingers */}
+				{[0, 0.015, 0.03].map((z, i) => (
+					<mesh key={`lf-${i}`} position={[-0.03, 0.07, z - 0.01]}>
+						<cylinderGeometry args={[0.007, 0.007, 0.03, 8]} />
+						<meshStandardMaterial color={gloveColor} roughness={0.7} />
+					</mesh>
+				))}
+				{/* Right glove - palm */}
+				<mesh position={[0.03, 0.02, 0]} castShadow>
+					<boxGeometry args={[0.04, 0.08, 0.03]} />
+					<meshStandardMaterial color={gloveColor} roughness={0.7} />
+				</mesh>
+				{/* Right glove - thumb */}
+				<mesh position={[0.05, 0.06, 0]} rotation={[0, 0, -Math.PI / 4]}>
+					<cylinderGeometry args={[0.008, 0.008, 0.04, 8]} />
+					<meshStandardMaterial color={gloveColor} roughness={0.7} />
+				</mesh>
+				{/* Right glove - fingers */}
+				{[0, 0.015, 0.03].map((z, i) => (
+					<mesh key={`rf-${i}`} position={[0.03, 0.07, z - 0.01]}>
+						<cylinderGeometry args={[0.007, 0.007, 0.03, 8]} />
+						<meshStandardMaterial color={gloveColor} roughness={0.7} />
+					</mesh>
+				))}
+				{/* Cuff rings */}
+				<mesh position={[-0.03, -0.02, 0]}>
+					<boxGeometry args={[0.05, 0.02, 0.035]} />
+					<meshStandardMaterial color={cuffColor} roughness={0.5} />
+				</mesh>
+				<mesh position={[0.03, -0.02, 0]}>
+					<boxGeometry args={[0.05, 0.02, 0.035]} />
+					<meshStandardMaterial color={cuffColor} roughness={0.5} />
+				</mesh>
+			</group>
 			{hovered && (
-				<Html position={[0, 0.2, 0]} center>
-					<div
-						style={{
-							background: "rgba(0,0,0,0.8)",
-							color: "white",
-							padding: "8px 16px",
-							borderRadius: "8px",
-							fontSize: "14px",
-						}}
-					>
+				<Html position={[0, 0.22, 0]} center>
+					<div style={{ background: "rgba(0,0,0,0.8)", color: "white", padding: "8px 16px", borderRadius: "8px", fontSize: "14px", whiteSpace: "nowrap" }}>
 						Нажмите для перчаток
 					</div>
 				</Html>
@@ -251,6 +304,13 @@ function SafetyShoes({ position }) {
 	const equipItem = useGameStore((s) => s.equipItem);
 	const updateActionTime = useGameStore((s) => s.updateActionTime);
 	const [hovered, setHovered] = useState(false);
+	const groupRef = useRef();
+
+	useFrame((state) => {
+		if (groupRef.current && hovered && !inventory.shoes) {
+			groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 2) * 0.1;
+		}
+	});
 
 	const handleClick = () => {
 		if (!inventory.shoes) {
@@ -261,35 +321,46 @@ function SafetyShoes({ position }) {
 
 	if (inventory.shoes) return null;
 
+	const leatherColor = hovered ? "#554433" : "#332211";
+	const soleColor = "#111";
+
 	return (
-		<group position={position}>
-			<mesh
-				onClick={handleClick}
-				onPointerOver={() => setHovered(true)}
-				onPointerOut={() => setHovered(false)}
-				castShadow
-			>
-				<boxGeometry args={[0.14, 0.08, 0.25]} />
-				<meshStandardMaterial
-					color={hovered ? "#554433" : "#332211"}
-					roughness={0.9}
-				/>
-			</mesh>
-			<mesh position={[0, -0.05, 0]} castShadow>
-				<boxGeometry args={[0.15, 0.03, 0.27]} />
-				<meshStandardMaterial color="#111" roughness={0.95} />
-			</mesh>
+		<group ref={groupRef} position={position}>
+			<group onClick={handleClick} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+				{/* Toe cap */}
+				<mesh position={[0, 0.02, 0.1]} castShadow>
+					<boxGeometry args={[0.1, 0.06, 0.04]} />
+					<meshStandardMaterial color={leatherColor} roughness={0.8} />
+				</mesh>
+				{/* Main body */}
+				<mesh position={[0, 0.02, 0]} castShadow>
+					<boxGeometry args={[0.12, 0.07, 0.18]} />
+					<meshStandardMaterial color={leatherColor} roughness={0.8} />
+				</mesh>
+				{/* Ankle collar */}
+				<mesh position={[0, 0.06, -0.08]}>
+					<cylinderGeometry args={[0.05, 0.05, 0.03, 16]} />
+					<meshStandardMaterial color={leatherColor} roughness={0.8} />
+				</mesh>
+				{/* Sole */}
+				<mesh position={[0, -0.04, 0]} castShadow>
+					<boxGeometry args={[0.14, 0.03, 0.24]} />
+					<meshStandardMaterial color={soleColor} roughness={0.95} />
+				</mesh>
+				{/* Heel */}
+				<mesh position={[0, -0.07, -0.08]} castShadow>
+					<boxGeometry args={[0.1, 0.03, 0.05]} />
+					<meshStandardMaterial color={soleColor} roughness={0.95} />
+				</mesh>
+				{/* Steel toe cap indicator */}
+				<mesh position={[0, 0.05, 0.11]}>
+					<boxGeometry args={[0.09, 0.015, 0.03]} />
+					<meshStandardMaterial color="#888" metalness={0.8} roughness={0.2} />
+				</mesh>
+			</group>
 			{hovered && (
-				<Html position={[0, 0.2, 0]} center>
-					<div
-						style={{
-							background: "rgba(0,0,0,0.8)",
-							color: "white",
-							padding: "8px 16px",
-							borderRadius: "8px",
-							fontSize: "14px",
-						}}
-					>
+				<Html position={[0, 0.22, 0]} center>
+					<div style={{ background: "rgba(0,0,0,0.8)", color: "white", padding: "8px 16px", borderRadius: "8px", fontSize: "14px", whiteSpace: "nowrap" }}>
 						Нажмите для ботинок
 					</div>
 				</Html>
@@ -328,7 +399,7 @@ function ExitDoor() {
 	};
 
 	return (
-		<group position={[3, 1.1, 1.5]}>
+		<group position={[3.9, 1.1, 1.5]} rotation={[0, -Math.PI / 2, 0]}>
 			<mesh>
 				<boxGeometry args={[1.1, 2.2, 0.15]} />
 				<meshStandardMaterial color="#8B4513" roughness={0.7} />
@@ -358,7 +429,7 @@ function ExitDoor() {
 				/>
 			</mesh>
 			{hovered && !blocked && (
-				<Html position={[0, 0.3, 0.3]} center>
+				<Html position={[0, 0.8, 0.3]} center>
 					<div
 						style={{
 							background: allEquipped
@@ -369,6 +440,7 @@ function ExitDoor() {
 							borderRadius: "8px",
 							fontSize: "14px",
 							fontWeight: "bold",
+							pointerEvents: "none",
 						}}
 					>
 						{allEquipped ? "Войти в цех" : "Наденьте все СИЗ"}
@@ -376,7 +448,7 @@ function ExitDoor() {
 				</Html>
 			)}
 			{blocked && (
-				<Html position={[0, 0.5, 0.3]} center>
+				<Html position={[0, 0.8, 0.3]} center>
 					<div
 						style={{
 							background: "rgba(192,0,0,0.95)",
@@ -385,6 +457,7 @@ function ExitDoor() {
 							borderRadius: "8px",
 							fontSize: "14px",
 							fontWeight: "bold",
+							pointerEvents: "none",
 						}}
 					>
 						Наденьте каску!
